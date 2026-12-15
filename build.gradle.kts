@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import dev.detekt.gradle.Detekt
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -40,7 +41,19 @@ dependencies {
   testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-detekt { config.setFrom(file("config/detekt/detekt.yml")) }
+detekt {
+  buildUponDefaultConfig.set(true)
+  config.setFrom(file("config/detekt/detekt.yml"))
+}
+
+tasks.withType<Detekt>().configureEach {
+  reports {
+    html.required.set(true)
+    checkstyle.required.set(true)
+    sarif.required.set(true)
+    markdown.required.set(false)
+  }
+}
 
 ktfmt { maxWidth.set(120) }
 
